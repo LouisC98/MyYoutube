@@ -1,28 +1,66 @@
 @if (track(); as t) {
-  <div class="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-4 shadow-2xl flex items-center justify-between z-50 border-t border-gray-700 animate-slide-up">
-    <div class="flex items-center gap-4 truncate max-w-[30%]">
-      @if (track()?.thumbnail) {
-        <a [routerLink]="['/watch', track()?.videoId]" class="animate-pulse aspect-square w-20">
-          <img [src]="track()?.thumbnail" [alt]="track()?.title" class="rounded-lg  object-cover w-full h-full">
-        </a>
-      } @else {
-        <div class="bg-red-500 p-2 rounded-lg animate-pulse">
-          <i class="fa-solid fa-music"></i>
+  <div class="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-700 bg-gray-900 py-2 px-1 text-white shadow-2xl animate-slide-up sm:p-4">
+    <div class="relative flex flex-col items-center gap-2 md:flex-row md:gap-4">
+
+      <!-- Track Info -->
+      <div class="flex w-full flex-shrink-0 items-center gap-2 sm:gap-4 md:w-auto">
+        @if (track()?.thumbnail) {
+          <a [routerLink]="['/watch', track()?.videoId]" class="aspect-square w-12 animate-pulse sm:w-20">
+            <img
+              [src]="track()?.thumbnail!"
+              [alt]="track()?.title"
+              width="80"
+              height="80"
+              priority="true"
+              class="h-full w-full rounded-lg object-cover"
+            />
+          </a>
+        } @else {
+          <div class="animate-pulse rounded-lg bg-red-500 p-2">
+            <i class="fa-solid fa-music"></i>
+          </div>
+        }
+        <div class="flex flex-col overflow-hidden">
+          <a [routerLink]="['/watch', track()?.videoId]" class="truncate font-medium">{{ t.title }}</a>
+          <span class="hidden sm:inline">{{ t.author }}</span>
         </div>
-      }
-      <a [routerLink]="['/watch', track()?.videoId]" class="font-medium truncate">{{ t.title }}</a>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex w-full flex-grow items-center justify-center gap-2 sm:gap-4 mx-10">
+        <button (click)="toggleShuffle()"
+                [class.text-red-500]="isShuffled()"
+                class="text-gray-400 transition-colors hover:text-white cursor-pointer">
+          <i class="fa-solid fa-shuffle text-xl"></i>
+        </button>
+
+        <button (click)="playPrevious()" class="text-gray-400 transition-colors hover:text-white cursor-pointer">
+          <i class="fa-solid fa-backward-step text-xl"></i>
+        </button>
+
+        <audio
+          #audioPlayer
+          controls
+          autoplay
+          [src]="t.url"
+          (ended)="playNext()"
+          (play)="onPlay()"
+          (pause)="onPause()"
+          class="h-10 w-full max-w-xl">
+        </audio>
+
+        <button (click)="playNext()" class="text-gray-400 transition-colors hover:text-white cursor-pointer">
+          <i class="fa-solid fa-forward-step text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Close Button -->
+      <div class="absolute top-0 right-0 flex-shrink-0 md:static">
+        <button (click)="close()" class="text-gray-400 transition-colors hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
     </div>
-
-    <audio
-      controls
-      autoplay
-      [src]="t.url"
-      (ended)="close()"
-      class="h-10 w-full max-w-xl mx-4">
-    </audio>
-
-    <button (click)="close()" class="text-gray-400 hover:text-white transition-colors">
-      <i class="fa-solid fa-xmark text-xl"></i>
-    </button>
   </div>
 }

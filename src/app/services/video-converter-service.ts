@@ -6,12 +6,15 @@ import {TrackModel} from "../models/track.model";
 
 interface ConvertResponse {
   download: {
-    url: string;
+    url: string
   },
   metadata: {
-    videoId: string;
-    title: string;
-    thumbnail: string;
+    videoId: string
+    title: string
+    thumbnail: string
+    author: {
+      name: string
+    }
   }
 }
 
@@ -28,6 +31,7 @@ export class VideoConverterService {
       map((response: ConvertResponse): TrackModel => ({
         videoId: response.metadata.videoId,
         url: response.download.url,
+        author: response.metadata.author.name,
         title: response.metadata.title,
         thumbnail: response.metadata.thumbnail,
       }))

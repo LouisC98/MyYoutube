@@ -2,9 +2,9 @@
   <!-- Lecteur Vidéo -->
   <div class="aspect-video w-full rounded-xl overflow-hidden shadow-lg bg-black">
     <iframe
+      [title]="video()?.title"
       [src]="videoUrl()"
       class="w-full h-full"
-      frameborder="0"
       allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowfullscreen>
     </iframe>
@@ -15,7 +15,7 @@
     <div class="flex flex-col gap-2 mb-4">
       <h1 class="text-xl font-bold leading-tight">{{ video.title }}</h1>
 
-      <div class="items-center justify-between flex gap-3 py-2">
+      <div class="items-center justify-between flex flex-wrap gap-3 py-2">
         <div class="flex flex-row gap-2">
           <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
             {{ video.channelTitle.charAt(0) }}
@@ -26,25 +26,28 @@
           </div>
         </div>
 
-        <app-download-video [video]="video" />
+        <div class="flex items-center justify-between gap-6 mx-auto">
+          <app-download-video [video]="video" />
 
-        <button
-          (click)="listenMp3(video)"
-          class="bg-blue-400 text-white p-2 rounded font-semibold shadow-md hover:scale-105 hover:tracking-wider hover:shadow-xl cursor-pointer transition-all duration-300 rounded-full w-10 h-10 flex items-center justify-center"
-        >
-          <i class="fa-solid fa-play"></i>
-        </button>
+          <button
+            (click)="listenMp3(video)"
+            class="bg-blue-400 text-white p-2 rounded font-semibold shadow-md hover:scale-105 hover:tracking-wider hover:shadow-xl cursor-pointer transition-all duration-300 rounded-full w-10 h-10 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-play"></i>
+          </button>
 
-        @if (isInPlayList(video)) {
-          <button (click)="removeFromPlaylist(video)" title="Retirer de la playlist" class="flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 hover:bg-red-500 duration-300 group">
-            <i class="fa-regular fa-trash-can !hidden group-hover:!block"></i>
-            <i class="fa-solid fa-check !block group-hover:!hidden"></i>
-          </button>
-        } @else {
-          <button (click)="addToPlaylist(video)" title="Ajouter à la playlist" class="flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
-            <i class="fa-solid fa-plus"></i>
-          </button>
-        }
+          @if (isInPlayList(video)) {
+            <button (click)="removeFromPlaylist(video)" title="Retirer de la playlist" class="flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 hover:bg-red-500 duration-300 group">
+              <i class="fa-regular fa-trash-can !hidden group-hover:!block"></i>
+              <i class="fa-solid fa-check !block group-hover:!hidden"></i>
+            </button>
+          } @else {
+            <button (click)="addToPlaylist(video)" title="Ajouter à la playlist" class="flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          }
+        </div>
+
       </div>
 
       <div class="bg-gray-100 max-h-100 overflow-y-scroll p-3 rounded-xl text-sm whitespace-pre-wrap mt-2">
