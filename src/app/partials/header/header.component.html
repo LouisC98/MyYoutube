@@ -1,0 +1,40 @@
+<header class="bg-red-600 p-2">
+  <nav class="flex justify-between items-center gap-2">
+    <h1 class="text-2xl font-semibold text-white flex gap-2 items-center">
+      <i class="fa-brands fa-youtube text-white text-3xl"></i>
+      <a routerLink="/home">MyYoutube</a>
+    </h1>
+    @if (isAuthenticated() && !isHomePage()) {
+<!--      <a routerLink="/search" routerLinkActive="hidden" class="bg-white text-red-500 rounded p-2 font-semibold shadow flex gap-2 items-center">-->
+<!--        <i class="fa-solid fa-magnifying-glass"></i>-->
+<!--        <span class="hidden sm:inline">Rechercher</span>-->
+<!--        <i class="fa-brands fa-youtube"></i>-->
+<!--      </a>-->
+      <app-search-input />
+    }
+    <ul class="flex gap-3 text-white items-center">
+      @if (isAuthenticated()) {
+        @if (currentUser()?.username) {
+          <span class="bg-white text-red-500 px-2 py-1 border-2 border-red-300 rounded-full font-semibold shadow-lg">{{currentUser()?.username}}</span>
+        }
+        <button (click)="logout()" class="bg-gray-700 text-white p-2 rounded shadow flex gap-2 items-center cursor-pointer">
+          <span class="hidden sm:inline">Déconnexion</span>
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      } @else {
+        <li>
+          <a routerLink="/login" routerLinkActive="font-bold"  class="flex gap-2 items-center justify-center flex-wrap">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            Connexion
+          </a>
+        </li>
+        <li>
+          <a routerLink="/register" routerLinkActive="font-bold" class="flex gap-2 items-center justify-center flex-wrap">
+            <i class="fa-regular fa-pen-to-square"></i>
+            Inscription
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

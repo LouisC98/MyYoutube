@@ -1,7 +1,6 @@
-import {Component, inject, Signal, WritableSignal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, Signal} from '@angular/core';
 import {FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {YoutubeService} from '../../services/youtube-service';
-import {YoutubeVideo} from '../../models/youtube.models';
 import {Router} from '@angular/router';
 
 @Component({
@@ -10,10 +9,11 @@ import {Router} from '@angular/router';
     FormsModule,
     ReactiveFormsModule,
   ],
-  templateUrl: './search-input.html',
-  styleUrl: './search-input.css',
+  templateUrl: './search-input.component.html',
+  styleUrl: './search-input.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SearchInput {
+export class SearchInputComponent {
   private readonly youtubeService: YoutubeService = inject(YoutubeService);
   private readonly router: Router = inject(Router);
 

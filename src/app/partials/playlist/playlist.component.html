@@ -1,0 +1,83 @@
+<div class="
+  flex flex-col bg-gray-100 border-b lg:border-b-0 lg:border-r border-gray-200
+  w-full lg:h-full
+  transition-all duration-300 ease-in-out
+  overflow-hidden
+"
+  [class.h-14]="!isOpen()"
+  [class.h-96]="isOpen()"
+  [class.lg:w-16]="!isOpen()"
+  [class.lg:w-120]="isOpen()"
+>
+  <div
+    (click)="toggle($event)"
+    class="flex-none h-14 px-4 flex items-center justify-between cursor-pointer bg-gray-100"
+  >
+    <div class="flex items-center gap-2 justify-between w-full">
+      <div class="flex items-center gap-2 overflow-hidden" [class.lg:hidden]="!isOpen()">
+        <h2 class="font-bold text-lg text-gray-800 whitespace-nowrap">Ma Playlist</h2>
+      </div>
+      <button (click)="toggle($event)" class="cursor-pointer hidden lg:flex items-center justify-center w-8 h-8 hover:bg-gray-200 rounded-full transition-colors">
+        @if (isOpen()) {
+          <i class="fa-solid fa-xmark"></i>
+        } @else {
+          <i class="fa-solid fa-angle-right"></i>
+        }
+      </button>
+    </div>
+
+    <div class="lg:hidden text-gray-500">
+      @if (isOpen()) {
+        <i class="fa-solid fa-angle-up"></i>
+      } @else {
+        <i class="fa-solid fa-angle-down"></i>
+      }
+    </div>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-4" [class.lg:hidden]="!isOpen()">
+    @if (playlist().length === 0) {
+      <div class="flex flex-col items-center justify-center py-10 text-gray-500 space-y-2">
+        <i class="fa-regular fa-file-lines"></i>
+        <p class="text-sm">Votre playlist est vide.</p>
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (video of playlist(); track video.id) {
+          <div
+            [class]="isPlaying(video)
+                      ? 'shadow-red-200'
+                      : ''
+                    "
+            class="flex bg-white flex-row p-2 rounded-lg shadow-sm hover:shadow-md hover:scale-105 hover:shadow-red-200 gap-3 transition-all duration-300 group">
+             <a [routerLink]="['/watch', video.id]" class="w-24 md:w-32 rounded-md aspect-video bg-gray-200 relative">
+               <img [src]="video.thumbnails" alt="Thumbnail" class="w-full h-full object-cover rounded">
+               @if (isPlaying(video)) {
+                 <div class="absolute inset-0 flex items-center justify-center text-red-500 group-hover:scale-120 transition-all duration-300 opacity-50">
+                   <i class="fa-regular fa-circle-play text-4xl"></i>
+                 </div>
+               }
+             </a>
+
+             <div class="flex-1 flex flex-col min-w-0 py-1 justify-center">
+                <a [routerLink]="['/watch', video.id]"
+                   class="text-xs md:text-sm mb-1 hover:text-blue-600 font-semibold"
+                   [title]="video.title"
+                   [class]="isPlaying(video)
+                   ? 'text-red-500 text-shadow-sm'
+                   : 'text-gray-900'"
+                >
+                  {{ video.title }}
+                </a>
+                <p class="text-xs md:text-xs text-gray-500 tracking-wide">{{ video.channelTitle }}</p>
+             </div>
+
+             <button (click)="removeVideo($event, video.id)" class="text-gray-400 hover:text-red-600 p-2 transition-all cursor-pointer" title="Retirer de la playlist">
+               <i class="fa-regular fa-trash-can"></i>
+             </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

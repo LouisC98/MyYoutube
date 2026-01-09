@@ -1,0 +1,32 @@
+<section class="">
+  <h2 class="text-center font-semibold text-xl">Inscription</h2>
+  <form [formGroup]="registerForm" (ngSubmit)="register()" class="grid gap-2 max-w-sm mx-auto mt-5">
+    <div class="grid gap-1">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" formControlName="username" class="border border-gray-400 rounded p-1">
+      @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
+        <span class="text-red-500 text-xs">Le nom d'utilisateur est requis</span>
+      }
+    </div>
+    <div class="grid gap-1">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" formControlName="email" class="border border-gray-400 rounded p-1">
+      @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+        <span class="text-red-500 text-xs">Veuillez entrer un email valide</span>
+      }
+    </div>
+    <div class="grid gap-1">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" formControlName="password" class="border border-gray-400 rounded p-1">
+      @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+        <span class="text-red-500 text-xs">Le mot de passe est requis</span>
+      }
+    </div>
+    <div class="text-center">
+      <button type="submit" class="cursor-pointer bg-red-500 text-white p-2 rounded">
+        S'inscrire
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+      </button>
+    </div>
+  </form>
+</section>

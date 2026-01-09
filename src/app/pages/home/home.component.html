@@ -1,0 +1,23 @@
+<section>
+  <h1 class=" font-semibold text-3xl mt-5 flex gap-2 items-center justify-center">
+    <i class="fa-brands fa-youtube text-red-500 text-5xl"></i>
+    Bienvenue sur MyYoutube
+  </h1>
+  @if (!isAuthenticated()) {
+    <div class="mt-10 flex gap-3 justify-center">
+      <a routerLink="/login" class="underline text-blue-400 font-semibold">Se connecter</a>
+      |
+      <a routerLink="/register" class="underline text-blue-400 font-semibold">S'inscrire</a>
+    </div>
+  } @else {
+    <div class="mx-auto max-w-sm mt-8">
+      <app-search-input />
+    </div>
+<!--    <div class="mt-5 bg-red-500 rounded  p-3 w-fit mx-auto">-->
+<!--      <a routerLink="/search" class="text-xl font-semibold text-white">-->
+<!--        Rechercher-->
+<!--        <i class="fa-solid fa-magnifying-glass ms-2"></i>-->
+<!--      </a>-->
+<!--    </div>-->
+  }
+</section>
