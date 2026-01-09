@@ -5,7 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
-./src/app/data/environment.ts
+/src/app/data/environment.ts
 # Node
 /node_modules
 npm-debug.log
