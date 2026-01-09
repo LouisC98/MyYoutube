@@ -15,21 +15,26 @@
     <div class="flex flex-col gap-2 mb-4">
       <h1 class="text-xl font-bold leading-tight">{{ video.title }}</h1>
 
-      <div class="items-center flex gap-3 py-2">
-        <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
-          {{ video.channelTitle.charAt(0) }}
+      <div class="items-center justify-between flex gap-3 py-2">
+        <div class="flex flex-row gap-2">
+          <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
+            {{ video.channelTitle.charAt(0) }}
+          </div>
+          <div class="flex flex-col justify-center">
+            <span class="font-bold text-sm">{{ video.channelTitle }}</span>
+            <span class="text-xs text-gray-500">Publié le {{ video.publishedAt | date:'longDate' }}</span>
+          </div>
         </div>
-        <div class="flex flex-col">
-          <span class="font-bold text-sm">{{ video.channelTitle }}</span>
-          <span class="text-xs text-gray-500">Publié le {{ video.publishedAt | date:'longDate' }}</span>
-        </div>
+
+        <app-download-video [video]="video" />
+
         @if (isInPlayList(video)) {
-          <button (click)="removeFromPlaylist(video)" title="Retirer de la playlist" class="ms-auto flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 hover:bg-red-500 duration-300 group">
+          <button (click)="removeFromPlaylist(video)" title="Retirer de la playlist" class="flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 hover:bg-red-500 duration-300 group">
             <i class="fa-regular fa-trash-can !hidden group-hover:!block"></i>
             <i class="fa-solid fa-check !block group-hover:!hidden"></i>
           </button>
         } @else {
-          <button (click)="addToPlaylist(video)" title="Ajouter à la playlist" class="ms-auto flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
+          <button (click)="addToPlaylist(video)" title="Ajouter à la playlist" class="flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
             <i class="fa-solid fa-plus"></i>
           </button>
         }

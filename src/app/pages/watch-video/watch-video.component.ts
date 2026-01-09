@@ -7,11 +7,14 @@ import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {PlaylistService} from '../../services/playlist-service';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap, tap} from 'rxjs';
+import {VideoConverterService} from '../../services/video-converter-service';
+import {DownloadVideo} from '../../partials/download-video/download-video';
 
 @Component({
   selector: 'app-watch-video',
   imports: [
-    DatePipe
+    DatePipe,
+    DownloadVideo
   ],
   templateUrl: './watch-video.component.html',
   styleUrl: './watch-video.component.css',
