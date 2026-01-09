@@ -7,14 +7,16 @@ import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {PlaylistService} from '../../services/playlist-service';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap, tap} from 'rxjs';
+import {DownloadVideoComponent} from '../../partials/download-video/download-video.component';
+import {AudioPlayerService} from '../../services/audio-player-service';
+import {TrackModel} from '../../models/track.model';
 import {VideoConverterService} from '../../services/video-converter-service';
-import {DownloadVideo} from '../../partials/download-video/download-video';
 
 @Component({
   selector: 'app-watch-video',
   imports: [
     DatePipe,
-    DownloadVideo
+    DownloadVideoComponent
   ],
   templateUrl: './watch-video.component.html',
   styleUrl: './watch-video.component.css',
@@ -25,6 +27,8 @@ export class WatchVideoComponent {
   private readonly router: Router = inject(Router);
   private readonly sanitizer: DomSanitizer = inject(DomSanitizer);
   private readonly playlistService: PlaylistService = inject(PlaylistService);
+  private readonly audioPlayerService = inject(AudioPlayerService);
+  private readonly videoConverterService = inject(VideoConverterService);
 
   isInPlayList: (video: YoutubeVideoModel) => boolean = this.playlistService.isInPlayList;
 
@@ -43,6 +47,12 @@ export class WatchVideoComponent {
   videoUrl: Signal<SafeResourceUrl> = computed(() => {
     return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${this.id()}?autoplay=1`);
   });
+
+  listenMp3(video: YoutubeVideoModel) {
+    this.videoConverterService.convertVideoToMp3(video.id).subscribe(track => {
+        this.audioPlayerService.playTrack(track);
+    });
+  }
 
   addToPlaylist(video: YoutubeVideoModel): void {
     this.playlistService.addToPlaylist(video)

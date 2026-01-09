@@ -1,0 +1,28 @@
+@if (track(); as t) {
+  <div class="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-4 shadow-2xl flex items-center justify-between z-50 border-t border-gray-700 animate-slide-up">
+    <div class="flex items-center gap-4 truncate max-w-[30%]">
+      @if (track()?.thumbnail) {
+        <a [routerLink]="['/watch', track()?.videoId]" class="animate-pulse aspect-square w-20">
+          <img [src]="track()?.thumbnail" [alt]="track()?.title" class="rounded-lg  object-cover w-full h-full">
+        </a>
+      } @else {
+        <div class="bg-red-500 p-2 rounded-lg animate-pulse">
+          <i class="fa-solid fa-music"></i>
+        </div>
+      }
+      <a [routerLink]="['/watch', track()?.videoId]" class="font-medium truncate">{{ t.title }}</a>
+    </div>
+
+    <audio
+      controls
+      autoplay
+      [src]="t.url"
+      (ended)="close()"
+      class="h-10 w-full max-w-xl mx-4">
+    </audio>
+
+    <button (click)="close()" class="text-gray-400 hover:text-white transition-colors">
+      <i class="fa-solid fa-xmark text-xl"></i>
+    </button>
+  </div>
+}
