@@ -13,19 +13,23 @@
   <!-- Infos de la vidéo -->
   @if (video(); as video) {
     <div class="flex flex-col gap-2 mb-4">
-      <h1 class="text-xl font-bold leading-tight">{{ video.title }}</h1>
-
-      <div class="items-center justify-between flex flex-wrap gap-3 py-2">
-        <div class="flex flex-row gap-2">
+      <h1 class="text-xl font-bold">{{ video.title }}</h1>
+      <div class="flex flex-row justify-between gap-2">
+        <div class="flex gap-2">
           <div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white font-bold">
-            {{ video.channelTitle.charAt(0) }}
+            {{ video.author.charAt(0) }}
           </div>
           <div class="flex flex-col justify-center">
-            <span class="font-bold text-sm">{{ video.channelTitle }}</span>
-            <span class="text-xs text-gray-500">Publié le {{ video.publishedAt | date:'longDate' }}</span>
+            <span class="font-bold text-sm">{{ video.author }}</span>
+            <span class="text-xs text-gray-500">{{ video.publishedAt | date:'mediumDate' }}</span>
           </div>
         </div>
+        <div class="me-6 flex items-center">
+          <span class="font-medium me-1">{{ video.views | number }}</span>vues
+        </div>
+      </div>
 
+      <div class="items-center justify-between flex flex-wrap gap-3 py-2">
         <div class="flex items-center justify-between gap-6 mx-auto">
           <app-download-video [video]="video" />
 

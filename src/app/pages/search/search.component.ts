@@ -2,18 +2,19 @@ import {ChangeDetectionStrategy, Component, inject, Signal} from '@angular/core'
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {YoutubeService} from '../../services/youtube-service';
 import {YoutubeVideoModel} from '../../models/youtube.models';
-import {DatePipe, NgOptimizedImage} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {PlaylistService} from '../../services/playlist-service';
+import {NgOptimizedImage} from '@angular/common';
+import {FormatViewsPipe} from '../../pipes/format-views-pipe';
 
 @Component({
   selector: 'app-search',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    DatePipe,
+    RouterLink,
     NgOptimizedImage,
-    RouterLink
+    FormatViewsPipe
   ],
   templateUrl: './search.component.html',
   styleUrl: './search.component.css',

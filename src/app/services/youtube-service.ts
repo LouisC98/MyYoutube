@@ -1,32 +1,40 @@
 import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
-import { environment } from '../data/environment';
-import { YoutubeVideoModel } from '../models/youtube.models';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {map, Observable} from 'rxjs';
+import {environment} from '../data/environment';
+import {YoutubeVideoModel} from '../models/youtube.models';
 
-interface YoutubeSnippet {
+interface YoutubeSearchItem {
+  type: string;
+  videoId: string;
+  url: string;
   title: string;
   description: string;
-  publishedAt: string;
-  channelTitle: string;
-  channelId: string;
-  thumbnails: {
-    high: {
-      url: string;
-    };
-    medium: {
-      url: string;
-    };
-  };
+  image: string;
+  timestamp: string;
+  ago: string;
+  thumbnail: string;
+  views: number;
+  author: {
+    name: string;
+    url: string;
+  }
 }
 
-interface YoutubeApiItem {
-  id: string | { videoId?: string; channelId?: string };
-  snippet: YoutubeSnippet;
+interface YoutubeSearchResponse {
+  results: YoutubeSearchItem[];
 }
 
-interface YoutubeApiResponse {
-  items: YoutubeApiItem[];
+interface YoutubeMetadataItem {
+  id: string;
+  channel_id: string;
+  channel_title: string;
+  title: string;
+  description: string;
+  thumbnails: { url: string; width: number; height: number }[];
+  published_date: string;
+  published_format: string;
+  statistics: { view: string; like: string; comment: string };
 }
 
 @Injectable({
@@ -34,58 +42,73 @@ interface YoutubeApiResponse {
 })
 export class YoutubeService {
   private readonly http = inject(HttpClient);
-  private readonly API_SEARCH_URL = 'https://www.googleapis.com/youtube/v3/search';
-  private readonly API_VIDEO_URL = 'https://www.googleapis.com/youtube/v3/videos';
-  private readonly API_KEY = environment.ytApiKey;
-  private readonly MAX_RESULTS: number = 20;
+  private readonly API_BASE_URL = environment.apiBaseUrl;
 
   videosFound: WritableSignal<YoutubeVideoModel[]> = signal<YoutubeVideoModel[]>([])
   searchInput: WritableSignal<string> = signal<string>('')
 
   searchVideos(query: string): void {
     this.searchInput.set(query);
-    const params = new HttpParams()
-      .set('part', 'snippet')
-      .set('type', 'video')
-      .set('maxResults', this.MAX_RESULTS)
-      .set('q', query)
-      .set('key', this.API_KEY);
+    const params = new HttpParams().set('q', query);
 
-    this.http.get<YoutubeApiResponse>(this.API_SEARCH_URL, { params }).pipe(
-      map((response) => response.items
-        .filter(item => typeof item.id === 'string' || (typeof item.id === 'object' && !!item.id.videoId))
-        .map(item => this.mapToYoutubeVideoModel(item))
+    this.http.get<YoutubeSearchResponse>(`${this.API_BASE_URL}/search`, { params }).pipe(
+      map((response: YoutubeSearchResponse): YoutubeVideoModel[] => response.results
+        .filter((item: YoutubeSearchItem) => item.type === 'video')
+        .map((item: YoutubeSearchItem) => this.mapSearchToModel(item))
       )
-    ).subscribe(videos => {
+    ).subscribe((videos: YoutubeVideoModel[]) => {
       this.videosFound.set(videos);
     });
   }
 
   getVideoById(id: string): Observable<YoutubeVideoModel | undefined> {
-    const params = new HttpParams()
-      .set('part', 'snippet,contentDetails,statistics')
-      .set('id', id)
-      .set('key', this.API_KEY);
+    const params = new HttpParams().set('id', id);
 
-    return this.http.get<YoutubeApiResponse>(this.API_VIDEO_URL, { params }).pipe(
-      map((response) => {
-        const item = response.items[0];
-        if (!item) return undefined;
-        return this.mapToYoutubeVideoModel(item);
+    return this.http.get<YoutubeMetadataItem>(`${this.API_BASE_URL}/metadata`, { params }).pipe(
+      map((data: YoutubeMetadataItem): YoutubeVideoModel | undefined => {
+        if (!data) return undefined;
+        return this.mapMetadataToModel(data);
       })
     );
   }
 
-  private mapToYoutubeVideoModel(item: YoutubeApiItem): YoutubeVideoModel {
-    const videoId = typeof item.id === 'string' ? item.id : item.id.videoId!;
+  private mapSearchToModel(data: YoutubeSearchItem): YoutubeVideoModel {
     return {
-      id: videoId,
-      title: item.snippet.title,
-      description: item.snippet.description,
-      thumbnails: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url,
-      channelTitle: item.snippet.channelTitle,
-      channelId: item.snippet.channelId,
-      publishedAt: item.snippet.publishedAt
+      type: 'video',
+      id: data.videoId,
+      url: `https://www.youtube.com/watch?v=${data.videoId}`,
+      title: data.title,
+      description: data.description,
+      image: data.image,
+      thumbnails: data.thumbnail,
+      duration: data.timestamp,
+      publishedAt: '',
+      ago: data.ago,
+      views: data.views,
+      author: data.author.name,
+      channelUrl: data.author.url
+    };
+  }
+
+  private mapMetadataToModel(data: YoutubeMetadataItem): YoutubeVideoModel {
+    const bestThumbnail = data.thumbnails && data.thumbnails.length > 0
+      ? data.thumbnails[data.thumbnails.length - 1].url
+      : '';
+
+    return {
+      type: 'video',
+      id: data.id,
+      url: `https://www.youtube.com/watch?v=${data.id}`,
+      title: data.title,
+      description: data.description,
+      image: bestThumbnail,
+      thumbnails: bestThumbnail,
+      duration: '',
+      publishedAt: data.published_date,
+      ago: data.published_format,
+      views: parseInt(data.statistics.view, 10) || 0,
+      author: data.channel_title,
+      channelUrl: `https://www.youtube.com/channel/${data.channel_id}`
     };
   }
 }

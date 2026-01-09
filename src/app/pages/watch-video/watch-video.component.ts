@@ -2,21 +2,21 @@ import {ChangeDetectionStrategy, Component, computed, inject, input, InputSignal
 import {Router} from '@angular/router';
 import {YoutubeVideoModel} from '../../models/youtube.models';
 import {YoutubeService} from '../../services/youtube-service';
-import {DatePipe} from '@angular/common';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {PlaylistService} from '../../services/playlist-service';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap, tap} from 'rxjs';
 import {DownloadVideoComponent} from '../../partials/download-video/download-video.component';
 import {AudioPlayerService} from '../../services/audio-player-service';
-import {TrackModel} from '../../models/track.model';
 import {VideoConverterService} from '../../services/video-converter-service';
+import {DatePipe, DecimalPipe} from '@angular/common';
 
 @Component({
   selector: 'app-watch-video',
   imports: [
+    DownloadVideoComponent,
     DatePipe,
-    DownloadVideoComponent
+    DecimalPipe
   ],
   templateUrl: './watch-video.component.html',
   styleUrl: './watch-video.component.css',
