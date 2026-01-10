@@ -40,16 +40,7 @@
             <i class="fa-solid fa-play"></i>
           </button>
 
-          @if (isInPlayList(video)) {
-            <button (click)="removeFromPlaylist(video)" title="Retirer de la playlist" class="flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 hover:bg-red-500 duration-300 group">
-              <i class="fa-regular fa-trash-can !hidden group-hover:!block"></i>
-              <i class="fa-solid fa-check !block group-hover:!hidden"></i>
-            </button>
-          } @else {
-            <button (click)="addToPlaylist(video)" title="Ajouter à la playlist" class="flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-          }
+          <app-save-to-playlist [video]="video" />
         </div>
 
       </div>

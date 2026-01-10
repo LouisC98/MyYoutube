@@ -1,5 +1,5 @@
 <section
-  class="grid gap-4 p-4
+  class="grid gap-4 p-4 mb-70
   grid-cols-1
   @lg:grid-cols-2
   @xl:grid-cols-3
@@ -7,41 +7,39 @@
   @5xl:grid-cols-5"
 >
   @for (video of videosFound(); track video.id) {
-    <a [routerLink]="['/watch', video.id]" class="p-2 rounded-lg flex flex-col cursor-pointer h-full hover:shadow-md hover:border hover:scale-105 shadow-red-300 border-red-300 transition-all duration-300">
+    <div class="p-2 rounded-lg flex flex-col h-full hover:shadow-md hover:border  hover:z-50 shadow-red-300 border-red-300 transition-all duration-300 bg-white relative group">
+
+      <a [routerLink]="['/watch', video.id]" class="absolute inset-0 z-0 rounded-lg"></a>
+
       <!-- Thumbnail -->
-      <div class="relative aspect-video rounded-lg overflow-hidden bg-gray-200 flex-none">
-        <img [ngSrc]="video.thumbnails"
+      <div class="relative pointer-events-none">
+        <img [src]="video.thumbnails"
              [alt]="video.title"
-             class="w-full h-full object-cover"
-             fill>
+             class="w-full h-full object-cover aspect-video rounded-lg"
+             >
         <div class="absolute bg-black/30 p-1 text-white/80 bottom-0 right-0 rounded-tl-lg">
           {{video.duration}}
         </div>
       </div>
 
       <!-- Info -->
-      <div class="flex gap-3 mt-2 items-center flex-1">
+      <div class="flex gap-3 mt-2 items-center flex-1 z-10 pointer-events-none">
         <div class="flex flex-col flex-1 h-full min-w-0">
-          <h3 class="font-bold text-sm line-clamp-2 leading-tight mb-1  hover:text-blue-600" [title]="video.title">
-            {{ video.title }}
+          <h3 class="font-bold text-sm line-clamp-2 leading-tight mb-1 group-hover:text-blue-600" [title]="video.title">
+            <a [routerLink]="['/watch', video.id]" class="cursor-pointer">{{ video.title }}</a>
           </h3>
-          <div class="mt-auto">
-            <p class="text-xs text-gray-700">{{ video.ago }}</p>
-            <p class="text-xs text-gray-700">{{ video.views | formatViews }} vues</p>
+          <div class="mt-auto text-xs text-gray-700">
+            <p>{{ video.ago }}</p>
+            <p>{{ video.views | formatViews }} vues</p>
           </div>
         </div>
-        @if (isInPlayList(video)) {
-          <button (click)="removeFromPlaylist($event, video)" title="Retirer de la playlist" class="flex-none flex items-center justify-center bg-green-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300 hover:bg-red-500 group">
-            <i class="fa-regular fa-trash-can !hidden group-hover:!block"></i>
-            <i class="fa-solid fa-check !block group-hover:!hidden"></i>
-          </button>
-        } @else {
-          <button (click)="addToPlaylist($event, video)" title="Ajouter à la playlist" class="flex-none flex items-center justify-center bg-red-500 text-white w-8 h-8 rounded-full shadow cursor-pointer hover:scale-115 duration-300">
-            <i class="fa-solid fa-plus"></i>
-          </button>
-        }
+
+        <!-- Bouton Playlist : doit être au-dessus du lien global -->
+        <div class="relative z-20 pointer-events-auto">
+          <app-save-to-playlist [video]="video" />
+        </div>
       </div>
-    </a>
+    </div>
   } @empty {
     @if (searchInput() !== '') {
       <div class="col-span-5 text-center mt-5 text-gray-700">

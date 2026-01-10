@@ -1,0 +1,13 @@
+<button
+  (click)="toggleMenu($event)"
+  (mousedown)="stopProp($event)"
+  title="Enregistrer dans une playlist"
+  aria-label="Enregistrer dans une playlist"
+  aria-haspopup="true"
+  [attr.aria-expanded]="isOpen()"
+  class="flex items-center justify-center text-white w-8 h-8 rounded-full shadow duration-300 transition-all cursor-pointer hover:scale-110"
+  [class.bg-red-500]="!isOpen()"
+  [class.bg-gray-800]="isOpen()"
+>
+  <i class="fa-solid" [class.fa-bookmark]="!isOpen()" [class.fa-xmark]="isOpen()" aria-hidden="true"></i>
+</button>

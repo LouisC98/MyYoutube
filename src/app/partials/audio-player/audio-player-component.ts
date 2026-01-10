@@ -13,8 +13,6 @@ import { TrackModel } from '../../models/track.model';
 import { RouterLink } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { PlaylistService } from '../../services/playlist-service';
-import { VideoConverterService } from '../../services/video-converter-service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-audio-player',
@@ -29,15 +27,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class AudioPlayerComponent {
   private readonly audioService = inject(AudioPlayerService);
   private readonly playlistService = inject(PlaylistService);
-  private readonly videoConverterService = inject(VideoConverterService);
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
-  private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('audioPlayer') private readonly audioPlayerRef!: ElementRef<HTMLAudioElement>;
 
-  track: Signal<TrackModel | null> = this.audioService.currentTrack;
-  isShuffled: Signal<boolean> = this.playlistService.isShuffled;
+  track: Signal<TrackModel | null> = this.audioService.currentTrack.asReadonly();
+  isShuffled: Signal<boolean> = this.playlistService.isShuffled.asReadonly();
 
   constructor() {
     effect(() => {
@@ -129,61 +125,11 @@ export class AudioPlayerComponent {
   }
 
   playNext(): void {
-    this.skip('next');
+    this.playlistService.playNext();
   }
 
   playPrevious(): void {
-    this.skip('previous');
-  }
-
-  private skip(direction: 'next' | 'previous'): void {
-    const currentTrack = this.track();
-    if (!currentTrack) {
-      this.destroy();
-      return;
-    }
-
-    const playlist = this.playlistService.playlist();
-    if (playlist.length === 0) {
-      this.destroy();
-      return;
-    }
-
-    const currentIndex = playlist.findIndex(v => v.id === currentTrack.videoId);
-    if (currentIndex === -1) {
-      this.destroy();
-      return;
-    }
-
-    let nextIndex: number;
-
-    if (this.isShuffled()) {
-      if (playlist.length === 1) {
-        nextIndex = 0;
-      } else {
-        do {
-          nextIndex = Math.floor(Math.random() * playlist.length);
-        } while (nextIndex === currentIndex);
-      }
-    } else {
-      nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
-      if (nextIndex >= playlist.length) {
-        nextIndex = 0; // Loop to start
-      } else if (nextIndex < 0) {
-        nextIndex = playlist.length - 1; // Loop to end
-      }
-    }
-
-    const nextVideo = playlist[nextIndex];
-    if (nextVideo) {
-      this.videoConverterService.convertVideoToMp3(nextVideo.id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(track => {
-          this.audioService.playTrack(track);
-        });
-    } else {
-      this.destroy();
-    }
+    this.playlistService.playPrevious();
   }
 
   close(): void {

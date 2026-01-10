@@ -11,73 +11,212 @@
 >
   <div
     (click)="toggle($event)"
-    class="flex-none h-14 px-4 flex items-center justify-between cursor-pointer bg-gray-100"
+    class="flex-none h-14 px-4 flex items-center justify-between cursor-pointer bg-gray-100 border-b border-gray-200"
   >
     <div class="flex items-center gap-2 justify-between w-full">
       <div class="flex items-center gap-2 overflow-hidden" [class.lg:hidden]="!isOpen()">
-        <h2 class="font-bold text-lg text-gray-800 whitespace-nowrap">Ma Playlist</h2>
+        <h2 class="font-bold text-lg text-gray-800 whitespace-nowrap">Bibliothèque</h2>
       </div>
-      <button (click)="toggle($event)" class="cursor-pointer hidden lg:flex items-center justify-center w-8 h-8 hover:bg-gray-200 rounded-full transition-colors">
+      <button (click)="toggle($event)"
+              [attr.aria-label]="isOpen() ? 'Réduire la bibliothèque' : 'Agrandir la bibliothèque'"
+              [attr.aria-expanded]="isOpen()"
+              class="cursor-pointer hidden lg:flex items-center justify-center w-8 h-8 hover:bg-gray-200 rounded-full transition-colors">
         @if (isOpen()) {
-          <i class="fa-solid fa-xmark"></i>
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         } @else {
-          <i class="fa-solid fa-angle-right"></i>
+          <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
         }
       </button>
     </div>
 
-    <div class="lg:hidden text-gray-500">
+    <button
+      (click)="toggle($event)"
+      [attr.aria-expanded]="isOpen()"
+      aria-label="Basculer l'affichage de la bibliothèque"
+      class="lg:hidden text-gray-500 cursor-pointer bg-transparent border-0"
+    >
       @if (isOpen()) {
-        <i class="fa-solid fa-angle-up"></i>
+        <i class="fa-solid fa-angle-up" aria-hidden="true"></i>
       } @else {
-        <i class="fa-solid fa-angle-down"></i>
+        <i class="fa-solid fa-angle-down" aria-hidden="true"></i>
       }
-    </div>
+    </button>
   </div>
 
-  <div class="flex-1 overflow-y-auto p-4" [class.lg:hidden]="!isOpen()">
-    @if (playlist().length === 0) {
-      <div class="flex flex-col items-center justify-center py-10 text-gray-500 space-y-2">
-        <i class="fa-regular fa-file-lines"></i>
-        <p class="text-sm">Votre playlist est vide.</p>
-      </div>
-    } @else {
-      <div class="space-y-3">
-        @for (video of playlist(); track video.id) {
-          <div
-            [class]="isPlaying(video)
-                      ? 'shadow-red-200'
-                      : ''
-                    "
-            class="flex bg-white flex-row p-2 rounded-lg shadow-sm hover:shadow-md hover:scale-105 hover:shadow-red-200 gap-3 transition-all duration-300 group">
-             <a [routerLink]="['/watch', video.id]" class="w-24 md:w-32 rounded-md aspect-video bg-gray-200 relative">
-               <img [src]="video.thumbnails" alt="Thumbnail" class="w-full h-full object-cover rounded">
-               @if (isPlaying(video)) {
-                 <div class="absolute inset-0 flex items-center justify-center text-red-500 group-hover:scale-120 transition-all duration-300 opacity-50">
-                   <i class="fa-regular fa-circle-play text-4xl"></i>
-                 </div>
-               }
-             </a>
-
-             <div class="flex-1 flex flex-col min-w-0 py-1 justify-center">
-                <a [routerLink]="['/watch', video.id]"
-                   class="text-xs md:text-sm mb-1 hover:text-blue-600 font-semibold"
-                   [title]="video.title"
-                   [class]="isPlaying(video)
-                   ? 'text-red-500 text-shadow-sm'
-                   : 'text-gray-900'"
+  <div class="flex-1 overflow-y-auto p-2 space-y-2" [class.lg:hidden]="!isOpen()">
+    
+    <!-- Section Playlists Enregistrées -->
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+      <button 
+        (click)="toggleSection('saved', $event)" 
+        [attr.aria-expanded]="showSaved()"
+        class="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+      >
+        <div class="flex items-center gap-2 font-semibold text-gray-700">
+          <i class="fa-solid fa-folder text-red-500" aria-hidden="true"></i>
+          <span>Mes Playlists</span>
+        </div>
+        <i class="fa-solid text-gray-400 text-xs" [class.fa-chevron-down]="!showSaved()" [class.fa-chevron-up]="showSaved()" aria-hidden="true"></i>
+      </button>
+      
+      @if (showSaved()) {
+        <div class="p-2 space-y-1">
+          @for (pl of savedPlaylists(); track pl.id) {
+            <div class="rounded border border-transparent hover:border-gray-200 overflow-hidden">
+              <div class="flex items-center justify-between p-2 hover:bg-gray-50 group">
+                <div 
+                  (click)="togglePlaylistExpand(pl.id, $event)"
+                  (keyup.enter)="togglePlaylistExpand(pl.id, $event)"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-expanded]="expandedPlaylistId() === pl.id"
+                  [attr.aria-label]="'Ouvrir la playlist ' + pl.name"
+                  class="flex-1 min-w-0 cursor-pointer flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-red-500 rounded"
                 >
-                  {{ video.title }}
-                </a>
-                <p class="text-xs md:text-xs text-gray-500 tracking-wide">{{ video.author }}</p>
-             </div>
+                  <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center text-gray-400 flex-none">
+                    <i class="fa-solid" [class.fa-folder-open]="expandedPlaylistId() === pl.id" [class.fa-folder]="expandedPlaylistId() !== pl.id" aria-hidden="true"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-800 truncate">{{ pl.name }}</p>
+                    <p class="text-[10px] text-gray-500">{{ pl.videos.length }} vidéos</p>
+                  </div>
+                </div>
+                
+                <div class="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                  <button 
+                    (click)="playFullPlaylist(pl.id, $event)" 
+                    class="p-1.5 text-blue-500 hover:bg-blue-50 rounded cursor-pointer" 
+                    title="Lancer la playlist"
+                    [attr.aria-label]="'Lancer la playlist ' + pl.name"
+                  >
+                    <i class="fa-solid fa-play-circle text-xs" aria-hidden="true"></i>
+                  </button>
+                  <button 
+                    (click)="deletePlaylist($event, pl.id)" 
+                    class="p-1.5 text-red-500 hover:bg-red-50 rounded cursor-pointer" 
+                    title="Supprimer la playlist"
+                    [attr.aria-label]="'Supprimer la playlist ' + pl.name"
+                  >
+                    <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
 
-             <button (click)="removeVideo($event, video.id)" class="text-gray-400 hover:text-red-600 p-2 transition-all cursor-pointer" title="Retirer de la playlist">
-               <i class="fa-regular fa-trash-can"></i>
-             </button>
-          </div>
-        }
-      </div>
-    }
+              <!-- Vidéos de la playlist (si étendue) -->
+              @if (expandedPlaylistId() === pl.id) {
+                <div class="bg-gray-50 border-t border-gray-100 p-2 space-y-1">
+                  @for (v of pl.videos; track v.id) {
+                    <div class="flex items-center gap-2 p-1.5 bg-white rounded shadow-sm group/video hover:bg-gray-100 transition-colors cursor-pointer focus-within:ring-1 focus-within:ring-red-500" 
+                         (click)="playVideo(v, $event, pl.id)"
+                         (keyup.enter)="playVideo(v, $event, pl.id)"
+                         role="button"
+                         tabindex="0"
+                         [attr.aria-label]="'Lire la vidéo ' + v.title">
+                      <div class="w-12 aspect-video flex-none rounded overflow-hidden relative bg-gray-200">
+                        <img [src]="v.thumbnails" class="w-full h-full object-cover" alt="">
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover/video:opacity-100 transition-opacity">
+                          <i class="fa-solid fa-play text-[10px] text-white" aria-hidden="true"></i>
+                        </div>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[11px] font-medium text-gray-700 line-clamp-1 group-hover/video:text-blue-600">
+                          {{ v.title }}
+                        </span>
+                      </div>
+                      <button 
+                        (click)="removeVideoFromSavedPlaylist(pl.id, v.id, $event)" 
+                        class="p-1 text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover/video:opacity-100 z-10 cursor-pointer"
+                        title="Retirer de la playlist"
+                        [attr.aria-label]="'Retirer ' + v.title + ' de la playlist'"
+                      >
+                        <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  } @empty {
+                    <p class="text-[10px] text-center text-gray-400 py-2 italic">Cette playlist est vide</p>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="text-xs text-center text-gray-400 py-2">Aucune playlist sauvegardée</p>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Section File d'attente -->
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+      <button 
+        (click)="toggleSection('queue', $event)" 
+        [attr.aria-expanded]="showQueue()"
+        class="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+      >
+        <div class="flex items-center gap-2 font-semibold text-gray-700">
+          <i class="fa-solid fa-list-ul text-red-500" aria-hidden="true"></i>
+          <span>File d'attente</span>
+        </div>
+        <div class="flex items-center gap-2">
+           <span class="text-xs text-gray-400 bg-gray-200 px-1.5 rounded-full" aria-label="Nombre de vidéos">{{ queue().length }}</span>
+           <i class="fa-solid text-gray-400 text-xs" [class.fa-chevron-down]="!showQueue()" [class.fa-chevron-up]="showQueue()" aria-hidden="true"></i>
+        </div>
+      </button>
+
+      @if (showQueue()) {
+        <div class="p-2">
+          @if (queue().length === 0) {
+            <div class="flex flex-col items-center justify-center py-6 text-gray-500 space-y-2">
+              <i class="fa-regular fa-file-lines opacity-50" aria-hidden="true"></i>
+              <p class="text-xs">File d'attente vide.</p>
+            </div>
+          } @else {
+            <div class="space-y-2">
+              @for (video of queue(); track video.id) {
+                <div
+                  [class]="isPlaying(video) ? 'ring-1 ring-red-500 bg-red-50' : 'bg-white hover:bg-gray-50'"
+                  class="flex flex-row p-1.5 rounded border border-gray-100 gap-2 transition-all group cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+                  (click)="playVideo(video, $event)"
+                  (keyup.enter)="playVideo(video, $event)"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-current]="isPlaying(video) ? 'true' : null"
+                  [attr.aria-label]="'Lire ' + video.title"
+                >
+                   <div class="w-20 rounded aspect-video bg-gray-200 relative flex-none overflow-hidden">
+                     <img [src]="video.thumbnails" alt="" class="w-full h-full object-cover">
+                     @if (isPlaying(video)) {
+                       <div class="absolute inset-0 flex items-center justify-center bg-black/20 text-white">
+                         <i class="fa-regular fa-circle-play text-lg" aria-hidden="true"></i>
+                       </div>
+                     }
+                   </div>
+
+                   <div class="flex-1 flex flex-col min-w-0 justify-center">
+                      <div
+                         class="text-xs font-medium leading-tight line-clamp-2"
+                         [class]="isPlaying(video) ? 'text-red-600' : 'text-gray-800 hover:text-blue-600'"
+                         [title]="video.title"
+                      >
+                        {{ video.title }}
+                      </div>
+                      <p class="text-[10px] text-gray-500 truncate">{{ video.author }}</p>
+                   </div>
+
+                   <button 
+                    (click)="removeVideo($event, video.id)" 
+                    class="text-gray-300 hover:text-red-500 p-1 self-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity cursor-pointer" 
+                    title="Retirer"
+                    [attr.aria-label]="'Retirer ' + video.title + ' de la file d\'attente'"
+                   >
+                     <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                   </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
   </div>
 </div>

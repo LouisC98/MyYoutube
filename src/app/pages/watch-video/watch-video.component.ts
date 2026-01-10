@@ -10,13 +10,15 @@ import {DownloadVideoComponent} from '../../partials/download-video/download-vid
 import {AudioPlayerService} from '../../services/audio-player-service';
 import {VideoConverterService} from '../../services/video-converter-service';
 import {DatePipe, DecimalPipe} from '@angular/common';
+import {SaveToPlaylistComponent} from '../../partials/save-to-playlist/save-to-playlist-component';
 
 @Component({
   selector: 'app-watch-video',
   imports: [
     DownloadVideoComponent,
     DatePipe,
-    DecimalPipe
+    DecimalPipe,
+    SaveToPlaylistComponent
   ],
   templateUrl: './watch-video.component.html',
   styleUrl: './watch-video.component.css',
@@ -30,11 +32,8 @@ export class WatchVideoComponent {
   private readonly audioPlayerService = inject(AudioPlayerService);
   private readonly videoConverterService = inject(VideoConverterService);
 
-  isInPlayList: (video: YoutubeVideoModel) => boolean = this.playlistService.isInPlayList;
-
   readonly id: InputSignal<string> = input<string>('');
 
-  // ✅ Transformation Réactive : Input -> Observable -> API -> Signal
   video: Signal<YoutubeVideoModel|undefined> = toSignal<YoutubeVideoModel|undefined>(
     toObservable(this.id).pipe(
       switchMap((id) => this.youtubeService.getVideoById(id)),
@@ -49,16 +48,6 @@ export class WatchVideoComponent {
   });
 
   listenMp3(video: YoutubeVideoModel) {
-    this.videoConverterService.convertVideoToMp3(video.id).subscribe(track => {
-        this.audioPlayerService.playTrack(track);
-    });
-  }
-
-  addToPlaylist(video: YoutubeVideoModel): void {
-    this.playlistService.addToPlaylist(video)
-  }
-
-  removeFromPlaylist(video: YoutubeVideoModel): void {
-    this.playlistService.removeFromPlaylist(video.id)
+    this.playlistService.playNow(video);
   }
 }

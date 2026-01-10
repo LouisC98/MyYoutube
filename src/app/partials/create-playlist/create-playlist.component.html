@@ -1,0 +1,26 @@
+<div class="flex flex-col gap-1.5 p-2" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+  <label for="new-playlist-name" class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Nouvelle Playlist</label>
+  <div class="flex gap-1 items-center">
+    <input
+      id="new-playlist-name"
+      type="text"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event)"
+      (keyup.enter)="create()"
+      (click)="$event.stopPropagation()"
+      (mousedown)="$event.stopPropagation()"
+      placeholder="Nom..."
+      class="flex-1 min-w-0 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+    />
+    <button
+      (click)="create(); $event.stopPropagation()"
+      (mousedown)="$event.stopPropagation()"
+      [disabled]="!name().trim()"
+      class="flex-none w-8 h-8 bg-red-600 text-white rounded flex items-center justify-center hover:bg-red-700 disabled:opacity-50 transition-colors"
+      title="Créer"
+      aria-label="Créer la playlist"
+    >
+      <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
