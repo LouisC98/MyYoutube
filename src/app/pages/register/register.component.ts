@@ -14,19 +14,25 @@ export class RegisterComponent {
   private readonly router = inject(Router);
 
   registerForm: FormGroup = new FormGroup({
-    username: new FormControl('', [Validators.required]),
-    email: new FormControl('', [Validators.required, Validators.email]),
+    username: new FormControl('', [
+      Validators.required,
+      Validators.minLength(3),
+      Validators.maxLength(20),
+      Validators.pattern('^[a-zA-Z0-9_]*$')
+    ]),
     password: new FormControl('', [Validators.required]),
   });
 
   register(): void {
     if (this.registerForm.valid) {
       console.log('Registering...', this.registerForm.value);
-      if (this.authService.register(this.registerForm.value)) {
-        this.router.navigate(['/login']);
-      } else {
-        alert('Ce nom d\'utilisateur ou cet email est déjà utilisé.');
-      }
+      this.authService.register(this.registerForm.value).subscribe((success) => {
+        if (success) {
+          this.router.navigate(['/login']);
+        } else {
+          alert("Ce nom d'utilisateur est déjà utilisé ou invalide.");
+        }
+      });
     }
   }
 }

@@ -1,64 +1,71 @@
 import {computed, effect, inject, Injectable, Signal, signal, WritableSignal} from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { DataService } from './data-service';
 import {UserModel} from '../models/user.model';
+import { Observable, of } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly dataService = inject(DataService);
-  private readonly USERS_KEY = 'users';
-  private readonly CURRENT_USER_KEY = 'currentUser';
+  private readonly http = inject(HttpClient);
+  private readonly API_URL = 'http://localhost:8000/auth';
 
-  currentUser: WritableSignal<UserModel | null> = signal<UserModel | null>(
-    this.dataService.getItem<UserModel>(this.CURRENT_USER_KEY, sessionStorage)
-  );
-
-  users: WritableSignal<UserModel[] | null> = signal<UserModel[] | null>(
-    this.dataService.getItem<UserModel[]>(this.USERS_KEY, localStorage)
-  )
+  currentUser: WritableSignal<UserModel | null> = signal<UserModel | null>(null);
 
   isAuthenticated: Signal<boolean> = computed(() => this.currentUser() !== null);
 
   constructor() {
-    effect(() => {
-      const user = this.currentUser();
-      if (user) {
-        this.dataService.setItem(this.CURRENT_USER_KEY, sessionStorage, user);
-      } else {
-        this.dataService.removeItem(this.CURRENT_USER_KEY, sessionStorage);
-      }
-    });
+    this.checkSession().subscribe();
   }
 
-  register(user: UserModel): boolean {
-    const users = this.dataService.getItem<UserModel[]>(this.USERS_KEY, localStorage) || [];
-
-    // Vérifier si l'utilisateur existe déjà
-    const userExists = users.some((u) => u.email === user.email);
-    const usernameExists = users.some((u) => u.username === user.username);
-    if (userExists || usernameExists) {
-      return false;
-    }
-
-    users.push(user);
-    this.dataService.setItem(this.USERS_KEY, localStorage, users);
-    return true;
+  checkSession(): Observable<boolean> {
+    return this.http.get<{ user: UserModel | null }>(`${this.API_URL}/me`, { withCredentials: true }).pipe(
+      tap((response) => {
+        if (response.user) {
+          this.currentUser.set(response.user);
+        }
+      }),
+      map(response => !!response.user),
+      catchError(() => {
+        this.currentUser.set(null);
+        return of(false);
+      })
+    );
   }
 
-  login(credentials: Partial<UserModel>): boolean {
-    const users = this.dataService.getItem<any[]>(this.USERS_KEY, localStorage) || [];
+  register(user: UserModel): Observable<boolean> {
+    return this.http.post(`${this.API_URL}/register`, user).pipe(
+      map(() => true),
+      catchError((error) => {
+        console.error('Registration failed', error);
+        return of(false);
+      })
+    );
+  }
 
-    const user = users.find((user: UserModel) => user.username === credentials.username);
-
-    if (user && user.password === credentials.password) {
-      this.currentUser.set(user);
-      return true;
-    }
-    return false;
+  login(credentials: Partial<UserModel>): Observable<boolean> {
+    return this.http.post<{ message: string; user: UserModel }>(`${this.API_URL}/login`, credentials, { withCredentials: true }).pipe(
+      tap((response) => {
+        this.currentUser.set(response.user);
+      }),
+      map(() => true),
+      catchError((error) => {
+        console.error('Login failed', error);
+        return of(false);
+      })
+    );
   }
 
   logout() {
-    this.currentUser.set(null);
+    this.http.post(`${this.API_URL}/logout`, {}, { withCredentials: true }).subscribe({
+      next: () => {
+        this.currentUser.set(null);
+      },
+      error: () => {
+        this.currentUser.set(null);
+      }
+    });
   }
 }

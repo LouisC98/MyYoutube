@@ -22,11 +22,13 @@ export class LoginComponent {
 
   login() {
     if (this.loginForm.valid) {
-      if (this.authService.login(this.loginForm.value)) {
-        this.router.navigate(['/home']);
-      } else {
-        alert('Identifiants incorrects');
-      }
+      this.authService.login(this.loginForm.value).subscribe((success) => {
+        if (success) {
+          this.router.navigate(['/home']);
+        } else {
+          alert('Identifiants incorrects');
+        }
+      });
     }
   }
 }
