@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "ty-clone": {
+    "yt-clone": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -81,10 +81,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "ty-clone:build:production"
+              "buildTarget": "yt-clone:build:production"
             },
             "development": {
-              "buildTarget": "ty-clone:build:development"
+              "buildTarget": "yt-clone:build:development"
             }
           },
           "defaultConfiguration": "development"
