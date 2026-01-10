@@ -1,32 +1,34 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
+  signal,
   Signal,
   ViewChild,
+  WritableSignal,
 } from '@angular/core';
 import { AudioPlayerService } from '../../services/audio-player-service';
 import { TrackModel } from '../../models/track.model';
 import { RouterLink } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { PlaylistService } from '../../services/playlist-service';
+import { Queue } from '../queue/queue';
 
 @Component({
   selector: 'app-audio-player',
-  standalone: true,
   imports: [
-    RouterLink
+    RouterLink,
+    Queue
   ],
   templateUrl: './audio-player-component.html',
   styleUrl: './audio-player-component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AudioPlayerComponent {
-  private readonly audioService = inject(AudioPlayerService);
-  private readonly playlistService = inject(PlaylistService);
+  private readonly audioService: AudioPlayerService = inject(AudioPlayerService);
+  private readonly playlistService: PlaylistService = inject(PlaylistService);
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
 
@@ -34,11 +36,12 @@ export class AudioPlayerComponent {
 
   track: Signal<TrackModel | null> = this.audioService.currentTrack.asReadonly();
   isShuffled: Signal<boolean> = this.playlistService.isShuffled.asReadonly();
+  isQueueOpen: WritableSignal<boolean> = signal(false);
 
   constructor() {
     effect(() => {
-      const track = this.track();
-      const audio = this.audioPlayerRef?.nativeElement;
+      const track: TrackModel | null = this.track();
+      const audio: HTMLAudioElement = this.audioPlayerRef?.nativeElement;
 
       if (track && audio && this.window && 'mediaSession' in this.window.navigator) {
         this.setupMediaSession(track, audio);
@@ -50,6 +53,10 @@ export class AudioPlayerComponent {
 
   toggleShuffle(): void {
     this.playlistService.toggleShuffle();
+  }
+
+  toggleQueue(): void {
+    this.isQueueOpen.update((v: boolean) => !v);
   }
 
   private setupMediaSession(track: TrackModel, audio: HTMLAudioElement): void {
