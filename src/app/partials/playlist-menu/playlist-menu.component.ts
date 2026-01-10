@@ -1,6 +1,7 @@
 import {Component, effect, inject, Signal, signal, WritableSignal} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlaylistService } from '../../services/playlist-service';
+import { AudioPlayerService } from '../../services/audio-player-service';
 import { CreatePlaylistComponent } from '../create-playlist/create-playlist.component';
 import {PlaylistModel} from '../../models/playlist.model';
 import {YoutubeVideoModel} from '../../models/youtube.models';
@@ -12,6 +13,7 @@ import {YoutubeVideoModel} from '../../models/youtube.models';
 })
 export class PlaylistMenuComponent {
   private readonly playlistService: PlaylistService = inject(PlaylistService);
+  private readonly audioPlayerService: AudioPlayerService = inject(AudioPlayerService);
   showCreateForm: WritableSignal<boolean> = signal(false);
   savedPlaylists: Signal<PlaylistModel[]> = this.playlistService.savedPlaylists.asReadonly()
   contextMenuData: Signal<{video: YoutubeVideoModel, position: { top: string, left: string }} | null> = this.playlistService.contextMenuData.asReadonly()
@@ -25,7 +27,7 @@ export class PlaylistMenuComponent {
   }
 
   addToQueue(video: YoutubeVideoModel) {
-    this.playlistService.addToQueue(video);
+    this.audioPlayerService.addToQueue(video);
     this.close();
   }
 

@@ -9,7 +9,6 @@ import {
   WritableSignal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PlaylistService } from '../../services/playlist-service';
 import { AudioPlayerService } from '../../services/audio-player-service';
 import { YoutubeVideoModel } from '../../models/youtube.models';
 
@@ -21,12 +20,11 @@ import { YoutubeVideoModel } from '../../models/youtube.models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Queue {
-  private readonly playlistService: PlaylistService = inject(PlaylistService);
   private readonly audioPlayerService: AudioPlayerService = inject(AudioPlayerService);
 
   onClose: OutputEmitterRef<void> = output<void>();
 
-  queue: WritableSignal<YoutubeVideoModel[]> = this.playlistService.queue;
+  queue: WritableSignal<YoutubeVideoModel[]> = this.audioPlayerService.queue;
   currentTrackId: Signal<string | undefined> = computed(() => this.audioPlayerService.currentTrack()?.videoId);
 
   isPlaying(video: YoutubeVideoModel): boolean {
@@ -36,13 +34,13 @@ export class Queue {
   playVideo(video: YoutubeVideoModel, event: Event) {
     event.preventDefault();
     event.stopPropagation();
-    this.playlistService.playVideo(video);
+    this.audioPlayerService.playVideo(video);
   }
 
   removeVideo(event: Event, videoId: string) {
     event.preventDefault();
     event.stopPropagation();
-    this.playlistService.removeFromQueue(videoId);
+    this.audioPlayerService.removeFromQueue(videoId);
   }
 
   closeQueue() {

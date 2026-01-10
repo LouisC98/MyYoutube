@@ -23,8 +23,7 @@ export class SearchInputComponent {
 
   search() {
     if (this.searchControl.valid) {
-      this.youtubeService.searchVideos(this.searchControl.value);
-      this.router.navigate(['/search']);
+      this.router.navigate(['/search'], { queryParams: { q: this.searchControl.value } });
     }
   }
 }

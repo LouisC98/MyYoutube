@@ -13,7 +13,6 @@ import { AudioPlayerService } from '../../services/audio-player-service';
 import { TrackModel } from '../../models/track.model';
 import { RouterLink } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
-import { PlaylistService } from '../../services/playlist-service';
 import { Queue } from '../queue/queue';
 
 @Component({
@@ -28,14 +27,13 @@ import { Queue } from '../queue/queue';
 })
 export class AudioPlayerComponent {
   private readonly audioService: AudioPlayerService = inject(AudioPlayerService);
-  private readonly playlistService: PlaylistService = inject(PlaylistService);
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
 
   @ViewChild('audioPlayer') private readonly audioPlayerRef!: ElementRef<HTMLAudioElement>;
 
   track: Signal<TrackModel | null> = this.audioService.currentTrack.asReadonly();
-  isShuffled: Signal<boolean> = this.playlistService.isShuffled.asReadonly();
+  isShuffled: Signal<boolean> = this.audioService.isShuffled.asReadonly();
   isQueueOpen: WritableSignal<boolean> = signal(false);
 
   constructor() {
@@ -43,8 +41,16 @@ export class AudioPlayerComponent {
       const track: TrackModel | null = this.track();
       const audio: HTMLAudioElement = this.audioPlayerRef?.nativeElement;
 
-      if (track && audio && this.window && 'mediaSession' in this.window.navigator) {
-        this.setupMediaSession(track, audio);
+      if (track && audio) {
+        if (this.audioService.shouldAutoplay()) {
+            setTimeout(() => {
+                audio.play().catch(err => console.error('Auto-play failed', err));
+            });
+        }
+
+        if (this.window && 'mediaSession' in this.window.navigator) {
+             this.setupMediaSession(track, audio);
+        }
       } else if (this.window && 'mediaSession' in this.window.navigator) {
         this.clearMediaSession();
       }
@@ -52,7 +58,7 @@ export class AudioPlayerComponent {
   }
 
   toggleShuffle(): void {
-    this.playlistService.toggleShuffle();
+    this.audioService.toggleShuffle();
   }
 
   toggleQueue(): void {
@@ -132,11 +138,11 @@ export class AudioPlayerComponent {
   }
 
   playNext(): void {
-    this.playlistService.playNext();
+    this.audioService.playNext();
   }
 
   playPrevious(): void {
-    this.playlistService.playPrevious();
+    this.audioService.playPrevious();
   }
 
   close(): void {

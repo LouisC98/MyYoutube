@@ -3,12 +3,10 @@ import {Router} from '@angular/router';
 import {YoutubeVideoModel} from '../../models/youtube.models';
 import {YoutubeService} from '../../services/youtube-service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
-import {PlaylistService} from '../../services/playlist-service';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {switchMap, tap} from 'rxjs';
 import {DownloadVideoComponent} from '../../partials/download-video/download-video.component';
 import {AudioPlayerService} from '../../services/audio-player-service';
-import {VideoConverterService} from '../../services/video-converter-service';
 import {DatePipe, DecimalPipe} from '@angular/common';
 import {SaveToPlaylistComponent} from '../../partials/save-to-playlist/save-to-playlist-component';
 
@@ -28,9 +26,7 @@ export class WatchVideoComponent {
   private readonly youtubeService: YoutubeService = inject(YoutubeService);
   private readonly router: Router = inject(Router);
   private readonly sanitizer: DomSanitizer = inject(DomSanitizer);
-  private readonly playlistService: PlaylistService = inject(PlaylistService);
   private readonly audioPlayerService = inject(AudioPlayerService);
-  private readonly videoConverterService = inject(VideoConverterService);
 
   readonly id: InputSignal<string> = input<string>('');
 
@@ -44,10 +40,10 @@ export class WatchVideoComponent {
   );
 
   videoUrl: Signal<SafeResourceUrl> = computed(() => {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${this.id()}?autoplay=1`);
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${this.id()}`);
   });
 
   listenMp3(video: YoutubeVideoModel) {
-    this.playlistService.playNow(video);
+    this.audioPlayerService.playNow(video);
   }
 }
